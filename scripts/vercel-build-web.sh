@@ -55,6 +55,20 @@ if ! command -v trunk >/dev/null 2>&1 \
   tar -xzf "$tmp_dir/$archive" -C "$CARGO_HOME/bin" trunk
 fi
 
+# Vercel's default Linux image may have an older glibc than the upstream
+# prebuilt Trunk release. Compile the exact pinned release against the current
+# build image when the verified binary cannot execute.
+if ! trunk --version 2>/dev/null | grep -Fq "$TRUNK_VERSION"; then
+  echo "Prebuilt Trunk cannot run on this build image; compiling Trunk $TRUNK_VERSION from source."
+  rm -f "$CARGO_HOME/bin/trunk"
+  cargo install trunk \
+    --version "$TRUNK_VERSION" \
+    --locked \
+    --root "$CARGO_HOME" \
+    --jobs "${CARGO_BUILD_JOBS:-2}" \
+    --force
+fi
+
 trunk --version | grep -F "$TRUNK_VERSION"
 
 cd "$ROOT_DIR/crates/web"
