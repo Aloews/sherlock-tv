@@ -50,5 +50,7 @@ jobs:
         run: cargo test --workspace --all-targets
       - name: Check browser client
         run: cargo check -p sherlock-web --target wasm32-unknown-unknown
+      - name: Build deployment-ready Trunk bundle
+        run: bash scripts/vercel-build-web.sh
       - name: Release build
         run: cargo build --release -p sherlock-api
